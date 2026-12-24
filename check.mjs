@@ -2,16 +2,16 @@
 //   npm run check          links, anchors, images, sitemap and page details
 //   npm run check:links    the same, then opens every outside link (needs internet)
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join } from 'node:path';
 
 const SITE = 'https://havlen-studio.vercel.app';
-const problems = [];
-const note = (page, message) => problems.push(`${page}: ${message}`);
+const problems = new Set();
+const note = (page, message) => problems.add(`${page}: ${message}`);
 const all = (text, pattern) => [...text.matchAll(pattern)].map(m => m[1].replaceAll('&amp;', '&'));
 
 const files = readdirSync('src', { recursive: true }).filter(f => f.endsWith('.html'));
 const pages = new Map(files.map(f => {
-  const route = '/' + relative('.', f).replaceAll('\\', '/').replace(/\.html$/, '').replace(/^index$/, '');
+  const route = '/' + f.replaceAll('\\', '/').replace(/\.html$/, '').replace(/^index$/, '');
   return [route, readFileSync(join('src', f), 'utf8')];
 }));
 const hasId = (html, id) => all(html, /\sid="([^"]+)"/g).includes(id);
@@ -67,5 +67,5 @@ if (process.argv.includes('--links')) {
 }
 
 for (const problem of problems) console.error(problem);
-console.log(problems.length ? `${problems.length} problem(s) in ${pages.size} pages` : `${pages.size} pages checked, no problems`);
-process.exitCode = problems.length ? 1 : 0;
+console.log(problems.size ? `${problems.size} problem(s) in ${pages.size} pages` : `${pages.size} pages checked, no problems`);
+process.exitCode = problems.size ? 1 : 0;
