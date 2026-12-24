@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "check": "npm run build"
+    "check": "node check.mjs",
+    "check:links": "node check.mjs --links"
   },
   "dependencies": {
     "react": "^19.2.0",
