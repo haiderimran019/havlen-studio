@@ -45,7 +45,7 @@ A message sent from your own computer reaches the studio's real inbox.
 
 ## Limits
 
-- The live demo on the ER Command page points to a private Vercel address in this version, so visitors would be asked to log in. `npm run check:links` reports it. The demo needs a public address before this version goes live.
+- The ER Command page shows the team's public demo, which is hosted outside this repo.
 - The live site is an older build. On 24 December 2026 it did not have the moving background yet.
 - LinkedIn blocks scripts, so those links need a check by hand.
 - The header and footer are repeated in every page. A menu change means editing all 13 files.
