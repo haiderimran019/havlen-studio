@@ -97,29 +97,38 @@
     tick(); setInterval(tick, 30000);
   }
 
-  /* contact form: Web3Forms when a key is set, otherwise the visitor's email app */
+  /* contact form: FormSubmit when data-key is set, otherwise the visitor's email app */
   const form = $('#contactForm');
   if (form) {
     const status = $('#formStatus');
-    const params = new URLSearchParams(location.search);
-    if (params.get('type')) { const r = form.querySelector(`input[name="project_type"][value="${params.get('type')}"]`); if (r) r.checked = true; }
+    const type = new URLSearchParams(location.search).get('type');
+    const preset = $$('input[name="project_type"]', form).find(r => r.value === type);
+    if (preset) preset.checked = true;
     const show = (cls, msg) => { status.hidden = false; status.className = 'form-status ' + cls; status.textContent = msg; status.focus(); };
+    const mark = (f, bad) => {
+      const inp = $('input, select, textarea', f), err = $('.err', f);
+      f.classList.toggle('invalid', bad);
+      if (!err) return;
+      err.id = inp.id + '-err';
+      if (bad) { inp.setAttribute('aria-invalid', 'true'); inp.setAttribute('aria-describedby', err.id); }
+      else { inp.removeAttribute('aria-invalid'); inp.removeAttribute('aria-describedby'); }
+    };
     const check = () => {
       let ok = true;
       $$('[data-required]', form).forEach(f => {
         const inp = $('input, select, textarea', f);
         const bad = inp.type === 'email' ? !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inp.value.trim()) : !inp.value.trim();
-        f.classList.toggle('invalid', bad); if (bad && ok) { inp.focus(); ok = false; }
+        mark(f, bad); if (bad && ok) { inp.focus(); ok = false; }
       });
       return ok;
     };
     form.addEventListener('submit', async e => {
       e.preventDefault();
       if (form.botcheck && form.botcheck.checked) return;
-      if (!check()) return;
+      const btn = $('button[type=submit]', form);
+      if (btn.hasAttribute('aria-busy') || !check()) return;
       const data = Object.fromEntries(new FormData(form));
       const key = form.dataset.key;
-      const btn = $('button[type=submit]', form);
       btn.setAttribute('aria-busy', 'true'); btn.textContent = 'Sending...';
       try {
         if (key) {
@@ -136,7 +145,7 @@
         show('bad', 'Your message did not send. Please try again, or email thehaiderimran19@gmail.com directly.');
       } finally { btn.removeAttribute('aria-busy'); btn.textContent = 'Send message'; }
     });
-    $$('input, select, textarea', form).forEach(i => i.addEventListener('input', () => i.closest('.field')?.classList.remove('invalid')));
+    $$('input, select, textarea', form).forEach(i => i.addEventListener('input', () => { const f = i.closest('.field'); if (f) mark(f, false); }));
   }
 
   /* The homepage has its own interactive GradientASCII focal effect. */
